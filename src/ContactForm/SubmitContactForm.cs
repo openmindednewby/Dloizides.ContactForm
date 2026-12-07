@@ -110,8 +110,24 @@ public sealed class SubmitContactForm(
         }
 
         logger.LogInformation("Meeting request emailed for site {SiteId}", siteId);
+        if (profile.Confirmation.Enabled)
+        {
+            await SendConfirmationAsync(req, profile, siteId, ct);
+        }
+
         Response = new SubmitContactFormResponse { Ok = true };
         await Send.OkAsync(Response, ct);
+    }
+
+    private async Task SendConfirmationAsync(
+        SubmitContactFormRequest req, ContactSiteProfile profile, string siteId, CancellationToken ct)
+    {
+        var result = await emailService.SendAsync(ConfirmationEmail.Build(req, profile, _smtp.FromAddress), ct);
+        if (!result.IsSuccess)
+        {
+            logger.LogWarning(
+                "Contact confirmation email failed for site {SiteId}: {Error}", siteId, result.ErrorMessage);
+        }
     }
 
     private static string BuildHtmlBody(string name, string email, string company, string message)

@@ -19,6 +19,7 @@ The host must also register the `PublicWrite` rate-limit policy (`RateLimiting.D
 - `siteId` set: meeting request to that site's profile; unknown site returns 400.
 - Otherwise: contact email to `ContactForm:Recipient`.
 - Delivery failure returns 502.
+- Site with `Confirmation.Enabled`: after the notify succeeds, a thank-you email to the visitor built from site copy only (no message, company or time echoed; first name only when it is a plain word of at most 30 letters). Its failure is logged, the response stays 200.
 
 ## Configuration
 
@@ -26,7 +27,17 @@ The host must also register the `PublicWrite` rate-limit policy (`RateLimiting.D
 "ContactForm": {
   "Recipient": "hello@example.com",
   "Sites": {
-    "mysite": { "Recipient": "sales@example.com", "SubjectTag": "My site", "SourceLine": "Sent from the website form." }
+    "mysite": { "Recipient": "sales@example.com", "SubjectTag": "My site", "SourceLine": "Sent from the website form.",
+      "Confirmation": {
+        "Enabled": true,
+        "FromAddress": "no-reply@example.com",
+        "FromName": "Example",
+        "Subject": "We have received your message",
+        "Greeting": "Dear {FirstName},",
+        "FallbackGreeting": "Hello,",
+        "Body": "Thank you for contacting us. We will reply soon."
+      }
+    }
   }
 }
 ```

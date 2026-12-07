@@ -1,3 +1,4 @@
+using Email.Abstractions;
 using Email.Abstractions.Abstractions;
 using Email.Smtp.Configuration;
 using FastEndpoints;
