@@ -30,8 +30,7 @@ public sealed class SubmitContactForm(
         {
             s.Summary = "Submit a public contact-form message";
             s.Description =
-                "Anonymous public endpoint for the portfolio website contact " +
-                "form. Validates the submission and emails it to the contact " +
+                "Anonymous public endpoint for a website contact form. Validates the submission and emails it to the contact " +
                 "inbox. The `website` field is a honeypot — if non-empty the " +
                 "submission is silently dropped (still returns 200) as spam.";
         });

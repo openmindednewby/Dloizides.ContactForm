@@ -13,9 +13,9 @@ public sealed class ContactFormServiceCollectionExtensionsTests
             .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
             {
                 ["ContactForm:Recipient"] = "inbox@example.com",
-                ["ContactForm:Sites:finreg:Recipient"] = "sales@example.com",
-                ["ContactForm:Sites:finreg:SubjectTag"] = "FinReg website",
-                ["ContactForm:Sites:finreg:SourceLine"] = "Sent from the contact form.",
+                ["ContactForm:Sites:mysite:Recipient"] = "sales@example.com",
+                ["ContactForm:Sites:mysite:SubjectTag"] = "My site",
+                ["ContactForm:Sites:mysite:SourceLine"] = "Sent from the contact form.",
             })
             .Build();
         var services = new ServiceCollection().AddContactForm(configuration).BuildServiceProvider();
@@ -23,21 +23,20 @@ public sealed class ContactFormServiceCollectionExtensionsTests
         var options = services.GetRequiredService<IOptions<ContactFormOptions>>().Value;
 
         Assert.Equal("inbox@example.com", options.Recipient);
-        Assert.Equal("sales@example.com", options.Sites["FINREG"].Recipient);
-        Assert.Equal("FinReg website", options.Sites["finreg"].SubjectTag);
-        Assert.Equal("Sent from the contact form.", options.Sites["finreg"].SourceLine);
+        Assert.Equal("sales@example.com", options.Sites["MYSITE"].Recipient);
+        Assert.Equal("My site", options.Sites["mysite"].SubjectTag);
+        Assert.Equal("Sent from the contact form.", options.Sites["mysite"].SourceLine);
     }
 
     [Fact]
-    public void AddContactForm_WithoutSection_KeepsDefaultRecipientAndNoSites()
+    public void AddContactForm_WithoutRecipient_FailsWhenOptionsAreRead()
     {
         var configuration = new ConfigurationBuilder().Build();
         var services = new ServiceCollection().AddContactForm(configuration).BuildServiceProvider();
 
-        var options = services.GetRequiredService<IOptions<ContactFormOptions>>().Value;
+        var exception = Assert.Throws<OptionsValidationException>(() => services.GetRequiredService<IOptions<ContactFormOptions>>().Value);
 
-        Assert.Equal("hello@dloizides.com", options.Recipient);
-        Assert.Empty(options.Sites);
+        Assert.Contains("ContactForm:Recipient", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

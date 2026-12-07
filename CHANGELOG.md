@@ -1,5 +1,5 @@
 # Changelog
 
-## 1.0.0
+## 1.0.1
 
-- First release: `POST /contact` endpoint extracted from NotificationService (FINREG-CONTACT-1 D-FRC-4 "Generalise the contact backend"), `AddContactForm(configuration)`, `ContactFormEndpoints.Assembly`.
+- First release: `POST /contact` endpoint extracted from NotificationService, `AddContactForm(configuration)`, `ContactFormEndpoints.Assembly`.

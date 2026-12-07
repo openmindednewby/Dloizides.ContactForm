@@ -16,7 +16,7 @@ public sealed class MeetingRequestEmailTests
         var profile = new ContactSiteProfile
         {
             Recipient = "sales@example.com",
-            SubjectTag = "FinReg website",
+            SubjectTag = "My site",
             SourceLine = "Sent from the contact form.",
         };
 
@@ -25,7 +25,7 @@ public sealed class MeetingRequestEmailTests
         Assert.Equal("sales@example.com", email.To.Address);
         Assert.Equal("noreply@example.com", email.FromAddress);
         Assert.Equal("ada@example.com", email.ReplyTo);
-        Assert.Equal("[FinReg website] Meeting request: Ada Lovelace, Mon 4 Jan 2027", email.Subject);
+        Assert.Equal("[My site] Meeting request: Ada Lovelace, Mon 4 Jan 2027", email.Subject);
         Assert.Contains("Time of day: Morning", email.PlainTextBody, StringComparison.Ordinal);
     }
 
