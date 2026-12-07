@@ -62,6 +62,19 @@ public sealed class SubmitContactFormConfirmationTests
     }
 
     [Fact]
+    public async Task HandleAsync_WithoutConfirmationFromAddress_SendsConfirmationFromSmtpFromAddress()
+    {
+        var email = new RecordingEmailService();
+        var profile = ConfirmationProfiles.Enabled();
+        profile.Confirmation.FromAddress = string.Empty;
+        var endpoint = BuildEndpoint(email, profile, smtpFromAddress: "noreply@host.example");
+
+        await endpoint.HandleAsync(ConfirmationProfiles.Request("Ada Lovelace"), CancellationToken.None);
+
+        Assert.Equal("noreply@host.example", email.Sent[1].FromAddress);
+    }
+
+    [Fact]
     public async Task HandleAsync_WithHoneypotFilled_SendsNoConfirmation()
     {
         var email = new RecordingEmailService();
@@ -74,7 +87,8 @@ public sealed class SubmitContactFormConfirmationTests
         Assert.Empty(email.Sent);
     }
 
-    private static SubmitContactForm BuildEndpoint(RecordingEmailService email, ContactSiteProfile profile)
+    private static SubmitContactForm BuildEndpoint(
+        RecordingEmailService email, ContactSiteProfile profile, string smtpFromAddress = "noreply@default.example")
     {
         var options = new ContactFormOptions { Recipient = "inbox@example.com" };
         options.Sites["mysite"] = profile;
@@ -83,7 +97,7 @@ public sealed class SubmitContactFormConfirmationTests
             _ => { },
             email,
             Options.Create(options),
-            Options.Create(new SmtpOptions { FromAddress = "noreply@default.example" }),
+            Options.Create(new SmtpOptions { FromAddress = smtpFromAddress }),
             NullLogger<SubmitContactForm>.Instance);
     }
 }

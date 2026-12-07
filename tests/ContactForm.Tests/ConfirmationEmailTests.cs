@@ -6,7 +6,14 @@ public sealed class ConfirmationEmailTests
     public void Build_WithEnabledProfile_AddressesVisitorFromSiteSenderAndRepliesToSiteRecipient()
     {
         var profile = ConfirmationProfiles.Enabled();
+        profile.Recipient = "sales@example.com";
+        profile.Confirmation.FromAddress = "no-reply@example.com";
+        profile.Confirmation.FromName = "My Company";
+        profile.Confirmation.Subject = "We have received your message";
+        profile.Confirmation.Greeting = "Dear {FirstName},";
+        profile.Confirmation.Body = "Thank you for contacting us.";
         var request = ConfirmationProfiles.Request("Ada Lovelace");
+        request.Email = " visitor@example.com ";
 
         var email = ConfirmationEmail.Build(request, profile, "noreply@default.example");
 
@@ -15,13 +22,16 @@ public sealed class ConfirmationEmailTests
         Assert.Equal("My Company", email.FromName);
         Assert.Equal("sales@example.com", email.ReplyTo);
         Assert.Equal("We have received your message", email.Subject);
-        Assert.Equal("Dear Ada,\n\nThank you for contacting us. We will reply within one working day.\n", email.PlainTextBody);
+        Assert.Equal("Dear Ada,\n\nThank you for contacting us.\n", email.PlainTextBody);
     }
 
     [Fact]
     public void Build_WithVisitorMessageCompanyAndTime_CarriesNoneOfThem()
     {
         var request = ConfirmationProfiles.Request("Ada Lovelace");
+        request.Company = "Visitor Company Ltd";
+        request.Message = "Buy cheap pills at http://spam.example now";
+        request.TimeOfDay = "Morning http://spam.example";
 
         var email = ConfirmationEmail.Build(request, ConfirmationProfiles.Enabled(), "noreply@default.example");
 
@@ -37,9 +47,11 @@ public sealed class ConfirmationEmailTests
     [InlineData("Adaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public void Build_WithNameThatIsNotAPlainFirstName_UsesFallbackGreeting(string name)
     {
+        var profile = ConfirmationProfiles.Enabled();
+        profile.Confirmation.FallbackGreeting = "Hello,";
         var request = ConfirmationProfiles.Request(name);
 
-        var email = ConfirmationEmail.Build(request, ConfirmationProfiles.Enabled(), "noreply@default.example");
+        var email = ConfirmationEmail.Build(request, profile, "noreply@default.example");
 
         Assert.StartsWith("Hello,\n\n", email.PlainTextBody, StringComparison.Ordinal);
         Assert.DoesNotContain(name, email.HtmlBody, StringComparison.Ordinal);
