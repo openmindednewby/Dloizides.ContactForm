@@ -17,7 +17,7 @@ public sealed class ContactFormRateLimitTests : IAsyncLifetime
     private readonly RecordingEmailService _email = new();
     private WebApplication? _app;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -49,7 +49,7 @@ public sealed class ContactFormRateLimitTests : IAsyncLifetime
         _app.UseAuthorization();
         _app.UseRateLimiter();
         _app.UseFastEndpoints();
-        await _app.StartAsync();
+        return _app.StartAsync(CancellationToken.None);
     }
 
     public async Task DisposeAsync()
@@ -65,9 +65,9 @@ public sealed class ContactFormRateLimitTests : IAsyncLifetime
     {
         var client = _app?.GetTestClient() ?? throw new InvalidOperationException("Host not started.");
         var request = new { name = "Ada Visitor", email = "visitor@example.com", message = "Please call me about a demo.", siteId = "mysite" };
-        using var first = await client.PostAsJsonAsync("/contact", request);
+        using var first = await client.PostAsJsonAsync("/contact", request, CancellationToken.None);
 
-        using var second = await client.PostAsJsonAsync("/contact", request);
+        using var second = await client.PostAsJsonAsync("/contact", request, CancellationToken.None);
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
